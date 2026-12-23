@@ -1,0 +1,43 @@
+parameters:
+    lookup.barcode_timeout: '%env(float:LOOKUP_BARCODE_TIMEOUT)%'
+    lookup.text_timeout: '%env(float:LOOKUP_TEXT_TIMEOUT)%'
+    lookup.overall_timeout: '%env(float:LOOKUP_OVERALL_TIMEOUT)%'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/Entity/'
+            - '../src/Lookup/ProductData.php'
+            - '../src/Lookup/LookupQuery.php'
+            - '../src/Lookup/LookupResult.php'
+            - '../src/Lookup/SourceUnavailableException.php'
+            - '../src/Lookup/InMemorySnapshotStore.php'
+            - '../src/Connector/DemoConnector.php'
+            - '../src/Connector/RestApiConnector.php'
+            - '../src/Connector/LocalCatalogueConnector.php'
+            - '../src/Connector/SqlConnector.php'
+            - '../src/Import/'
+            - '../src/Kernel.php'
+
+    App\Lookup\LookupService:
+        arguments:
+            $barcodeTimeout: '%lookup.barcode_timeout%'
+            $textTimeout: '%lookup.text_timeout%'
+            $overallTimeout: '%lookup.overall_timeout%'
+
+    App\Crypto\KeyProviderInterface: '@App\Crypto\EnvKeyProvider'
+    App\Crypto\EnvKeyProvider:
+        arguments:
+            $masterKeyB64: '%env(NATRO_MASTER_KEY)%'
+
+    App\Import\CsvReader: ~
+    App\Import\XlsxReader: ~
+    App\Import\ImportProcessor: ~
+
+    App\Lookup\VoiceTranscriberInterface: '@App\Service\ProviderVoiceTranscriber'
+    App\Lookup\AliasResolverInterface: '@App\Service\DoctrineAliasStore'

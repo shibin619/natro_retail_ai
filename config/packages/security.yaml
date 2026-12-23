@@ -1,0 +1,22 @@
+security:
+    providers:
+        app_user_provider:
+            entity:
+                class: App\Entity\User
+                property: email
+    firewalls:
+        dev:
+            pattern: ^/(_(profiler|wdt)|css|images|js)/
+            security: false
+        api:
+            pattern: ^/api
+            stateless: true
+            provider: app_user_provider
+            custom_authenticators:
+                - App\Security\DeviceTokenAuthenticator
+    access_control:
+        - { path: ^/api/auth/otp, roles: PUBLIC_ACCESS }
+        - { path: ^/api, roles: ROLE_STAFF }
+    role_hierarchy:
+        ROLE_MANAGER: ROLE_STAFF
+        ROLE_OWNER: ROLE_MANAGER

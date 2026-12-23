@@ -1,0 +1,22 @@
+framework:
+    secret: '%env(APP_SECRET)%'
+    http_method_override: false
+    handle_all_throwables: true
+    php_errors:
+        log: true
+    rate_limiter:
+        otp_request:
+            policy: 'sliding_window'
+            limit: 5
+            interval: '15 minutes'
+        voice:
+            policy: 'sliding_window'
+            limit: 20
+            interval: '1 minute'
+        otp_verify:
+            policy: 'sliding_window'
+            limit: 10
+            interval: '15 minutes'
+when@test:
+    framework:
+        test: true
